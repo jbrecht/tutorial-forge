@@ -56,7 +56,7 @@ OPENAI_API_KEY=sk-...
 | `Piper({ model })` | path to a `.onnx` voice model | none | Local/offline; needs the `piper` CLI installed |
 | `SilentProvider()` | — | none | Deterministic silence; for tests and CI |
 
-Narration audio is cached by content hash of provider + voice + text (`~/.cache/tutorial-forge/tts` by default), so each narration line is synthesized exactly once — re-renders and UI-only changes never hit the TTS API.
+Narration audio is cached by a content hash of the provider, voice, voice settings (such as OpenAI's `speed` or ElevenLabs' `stability`) and text (`~/.cache/tutorial-forge/tts` by default), so each narration line is synthesized exactly once — re-renders and UI-only changes never hit the TTS API.
 
 ### Creating an ElevenLabs key with minimal access
 
@@ -132,7 +132,7 @@ Debug mode additionally records a full Playwright trace (`trace.zip` — open wi
 
 ## CI
 
-The TTS cache (`~/.cache/tutorial-forge/tts` by default, configurable via `ttsCacheDir`) is content-hashed by provider + narration text — cache it in CI and unchanged narration lines never hit the TTS API. Headless rendering needs a sane font set in containers: install `fonts-liberation` and `fonts-noto-color-emoji`.
+The TTS cache (`~/.cache/tutorial-forge/tts` by default, configurable via `ttsCacheDir`) is content-hashed by provider, voice, voice settings and narration text — cache it in CI and unchanged narration lines never hit the TTS API. Headless rendering needs a sane font set in containers: install `fonts-liberation` and `fonts-noto-color-emoji`.
 
 ## Programmatic use
 
