@@ -8,20 +8,34 @@ const jiti = createJiti(import.meta.url, { interopDefault: true });
 
 const CONFIG_CANDIDATES = ['forge.config.ts', 'forge.config.mts', 'forge.config.js', 'forge.config.mjs'];
 
-export async function loadConfig(cwd: string, explicitPath?: string): Promise<ForgeConfig> {
-  let path: string | null = explicitPath ? resolve(cwd, explicitPath) : null;
-  if (!path) {
-    for (const candidate of CONFIG_CANDIDATES) {
-      const p = resolve(cwd, candidate);
-      try {
-        await access(p);
-        path = p;
-        break;
-      } catch {
-        /* try next */
-      }
+/**
+ * The config file to load: `explicitPath` resolved against `cwd` (the file must
+ * exist), else the first forge.config.* in `cwd`, else null.
+ */
+export async function findConfigPath(cwd: string, explicitPath?: string): Promise<string | null> {
+  if (explicitPath) {
+    const p = resolve(cwd, explicitPath);
+    try {
+      await access(p);
+    } catch {
+      throw new Error(`No config at ${explicitPath} (from --config).`);
+    }
+    return p;
+  }
+  for (const candidate of CONFIG_CANDIDATES) {
+    const p = resolve(cwd, candidate);
+    try {
+      await access(p);
+      return p;
+    } catch {
+      /* try next */
     }
   }
+  return null;
+}
+
+export async function loadConfig(cwd: string, explicitPath?: string): Promise<ForgeConfig> {
+  const path = await findConfigPath(cwd, explicitPath);
   if (!path) {
     throw new Error(
       `No forge.config.{ts,js} found in ${cwd}. Create one with defineConfig() from "tutorial-forge".`,

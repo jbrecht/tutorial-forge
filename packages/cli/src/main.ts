@@ -90,7 +90,8 @@ program
 program
   .command('clean')
   .description('remove .forge/ work dirs')
-  .option('--cache', 'also clear the TTS cache')
+  .option('--cache', "also clear the TTS cache: the config's ttsCacheDir, else the default cache every project shares")
+  .option('--config <path>', 'with --cache, the config whose ttsCacheDir to clear (default: the forge.config.* here)')
   .action(cleanCommand);
 
 program.parseAsync().catch((err: unknown) => {
