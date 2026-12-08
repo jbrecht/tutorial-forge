@@ -11,11 +11,21 @@ export interface ElevenLabsOptions {
   similarityBoost?: number;
 }
 
+const DEFAULT_STABILITY = 0.5;
+const DEFAULT_SIMILARITY_BOOST = 0.75;
+
 export function ElevenLabs(opts: ElevenLabsOptions): TTSProvider {
   const apiKey = opts.apiKey ?? process.env.ELEVENLABS_API_KEY;
   const modelId = opts.modelId ?? 'eleven_turbo_v2_5';
+  const stability = opts.stability ?? DEFAULT_STABILITY;
+  const similarityBoost = opts.similarityBoost ?? DEFAULT_SIMILARITY_BOOST;
+  // Default settings keep the original key so caches made before voice settings were keyed stay valid.
+  const settingsKey =
+    stability === DEFAULT_STABILITY && similarityBoost === DEFAULT_SIMILARITY_BOOST
+      ? ''
+      : `:s${stability}:b${similarityBoost}`;
   return {
-    cacheKey: `elevenlabs:${opts.voiceId}:${modelId}`,
+    cacheKey: `elevenlabs:${opts.voiceId}:${modelId}${settingsKey}`,
     async synthesize(text: string, outPath: string): Promise<void> {
       if (!apiKey) throw new Error('ElevenLabs: missing apiKey (set ELEVENLABS_API_KEY)');
       const res = await fetch(
@@ -27,8 +37,8 @@ export function ElevenLabs(opts: ElevenLabsOptions): TTSProvider {
             text,
             model_id: modelId,
             voice_settings: {
-              stability: opts.stability ?? 0.5,
-              similarity_boost: opts.similarityBoost ?? 0.75,
+              stability,
+              similarity_boost: similarityBoost,
             },
           }),
         },
